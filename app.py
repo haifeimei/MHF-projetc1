@@ -24,6 +24,29 @@ def create_task():
     return jsonify(task), 201
 
 
+@app.route("/tasks/<int:task_id>", methods=["GET"])
+def get_task(task_id):
+    for task in tasks:
+        if task["id"] == task_id:
+            return jsonify(task)
+    return jsonify({"error": "not found"}), 404
+
+
+@app.route("/tasks/<int:task_id>", methods=["PATCH"])
+def update_task(task_id):
+    data = request.get_json()
+    if not data:
+        return jsonify({"error": "no data provided"}), 400
+    for task in tasks:
+        if task["id"] == task_id:
+            if "title" in data:
+                task["title"] = data["title"]
+            if "done" in data:
+                task["done"] = data["done"]
+            return jsonify(task)
+    return jsonify({"error": "not found"}), 404
+
+
 @app.route("/tasks/<int:task_id>", methods=["DELETE"])
 def delete_task(task_id):
     for task in tasks:
