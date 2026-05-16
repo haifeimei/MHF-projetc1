@@ -30,6 +30,27 @@ def test_delete_task(client):
     assert rv.get_json()["message"] == "deleted"
 
 
+def test_get_single_task(client):
+    client.post("/tasks", json={"title": "Buy milk"})
+    rv = client.get("/tasks/1")
+    assert rv.status_code == 200
+    assert rv.get_json()["title"] == "Buy milk"
+
+
+def test_update_task_title(client):
+    client.post("/tasks", json={"title": "Buy milk"})
+    rv = client.patch("/tasks/1", json={"title": "Buy oat milk"})
+    assert rv.status_code == 200
+    assert rv.get_json()["title"] == "Buy oat milk"
+
+
+def test_update_task_done(client):
+    client.post("/tasks", json={"title": "Buy milk"})
+    rv = client.patch("/tasks/1", json={"done": True})
+    assert rv.status_code == 200
+    assert rv.get_json()["done"] is True
+
+
 def test_delete_nonexistent(client):
     rv = client.delete("/tasks/999")
     assert rv.status_code == 404
